@@ -1,5 +1,7 @@
 # Outlook 邮件读取工具
 
+> 安装后如果觉得好用，欢迎点击仓库右上角的 **⭐ Star** 支持一下！
+
 通过 Windows 本机 Classic Outlook 的 COM/MAPI 接口读取邮件，供 Codex 或其他本地 agent 使用。**只读取邮件列表和正文，不生成待办、汇总或 Case，不修改邮箱。**
 
 ## 一、准备环境
@@ -14,13 +16,13 @@
 点击本页 **Code → Download ZIP**，解压后进入含有 `SKILL.md` 和 `scripts` 的目录，在该目录打开 PowerShell。也可以使用：
 
 ```powershell
-git clone https://github.com/Ajingmax/classic-outlook-todo.git
-cd classic-outlook-todo
+git clone https://github.com/Ajingmax/classic-outlook-reader.git
+cd classic-outlook-reader
 ```
 
 如果要作为 Codex skill 使用，将整个目录复制到 `~/.codex/skills/classic-outlook-reader`；其他 agent 可直接读取目录中的 `SKILL.md`。
 
-仓库沿用旧名称，但旧待办工具已移除。当前版本没有安装程序，不会注册定时任务。
+当前版本没有安装程序，不会注册定时任务。
 
 ## 三、读取指定时间的邮件列表
 
@@ -111,13 +113,13 @@ Windows 本地邮件读取 skill：仅通过 Classic Outlook COM/MAPI 读取元�
 
 ## Install / 安装
 
-Clone this repository or choose **Code → Download ZIP**, then extract it. The repository name remains `classic-outlook-todo` for existing links; its current contents are a reader only. The former todo tool has been removed.
+Clone this repository or choose **Code → Download ZIP**, then extract it. The repository contains a read-only Classic Outlook skill.
 
-克隆或下载解压即可运行。仓库保留旧名称以保留链接，当前内容仅为读取工具，旧待办功能已删除。无需运行安装程序，不会创建定时任务。
+克隆或下载解压即可运行。当前内容仅为读取工具。无需运行安装程序，不会创建定时任务。
 
 ```powershell
-git clone https://github.com/Ajingmax/classic-outlook-todo.git
-cd classic-outlook-todo
+git clone https://github.com/Ajingmax/classic-outlook-reader.git
+cd classic-outlook-reader
 ```
 
 For Codex, copy the extracted repository folder to `~/.codex/skills/classic-outlook-reader`. Other agents can read `SKILL.md` directly. Keep mail outputs outside the repository.

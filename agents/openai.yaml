@@ -1,4 +1,4 @@
 interface:
   display_name: "Classic Outlook Reader"
-  short_description: "Read Classic Outlook locally via Windows COM/MAPI"
-  default_prompt: "Use $classic-outlook-reader to run its bundled PowerShell script on my local Windows PC and read Classic Outlook silently through COM/MAPI. Do not use Outlook Web or browser automation."
+  short_description: "Local Outlook background reading with resumable batches"
+  default_prompt: "Use $classic-outlook-reader on my local Windows PC via its PowerShell COM/MAPI workflow. Resume incremental state and never fall back to Outlook Web."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Classic Outlook Reader"
-  short_description: "Read Outlook metadata and paged message bodies"
-  default_prompt: "Use $classic-outlook-reader to read messages from my selected Outlook account and date range."
+  short_description: "Read Classic Outlook locally via Windows COM/MAPI"
+  default_prompt: "Use $classic-outlook-reader to run its bundled PowerShell script on my local Windows PC and read Classic Outlook silently through COM/MAPI. Do not use Outlook Web or browser automation."

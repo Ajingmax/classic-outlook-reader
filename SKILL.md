@@ -1,9 +1,19 @@
 ---
 name: classic-outlook-reader
-description: Read locally accessible Classic Outlook messages on Windows through COM/MAPI, with bounded metadata scans and paged plain-text bodies.
+description: Read Outlook mail silently in the background on the user\'s local Windows PC using Windows PowerShell and Classic Outlook COM/MAPI. Execute the bundled local script; never use Outlook Web, browser automation, New Outlook, or cloud email connectors.
 ---
 
 # Classic Outlook Reader
+
+## Required execution route
+
+This is a LOCAL WINDOWS execution skill, not a browser skill. Run the bundled PowerShell script on the same Windows PC and user session as the configured Classic Outlook profile. Do not navigate to outlook.office.com, outlook.live.com, or any web mailbox. Do not use browser/computer UI clicks to read mail, Microsoft Graph, or a cloud mail connector as a substitute.
+
+Resolve `scripts/read-outlook.ps1` relative to this installed SKILL.md, not the current project directory. Use a local shell tool to run `powershell.exe -NoProfile -NonInteractive -File "<absolute skill path>/scripts/read-outlook.ps1"` followed by the documented arguments. Do not launch an interactive PowerShell window. No mail window needs to be opened or clicked during normal reads. Classic Outlook must already be configured; COM may start its process, and Outlook or company policy may still require an initial sign-in or security prompt. Do not promise suppression of those prompts.
+
+If the agent runs in a cloud/Linux/macOS environment, has no local Windows shell, or COM/profile access fails, stop and explain the actual missing prerequisite. Do not silently fall back to a web mailbox. Installing a SKILL.md does not grant access to a remote Windows computer or install Classic Outlook. Ask for the actual error only when local diagnostics cannot resolve it.
+
+Obtain missing account/date details once. After the user authorizes a date range or particular messages, scan and read the authorized results directly without repeatedly asking the user to choose each message. Quiet background execution describes how the script runs; report the requested result when complete.
 
 Requires Windows PowerShell 5.1+ and signed-in Classic Outlook. New Outlook is unsupported. Use an explicitly selected SMTP account. No Graph permissions or external service is needed.
 

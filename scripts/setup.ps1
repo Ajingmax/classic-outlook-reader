@@ -1,4 +1,4 @@
-# Requires a configured local Windows user profile. The optional COM check reads account names only.
+# Configure the local profile and install Classic Outlook if its COM class is missing.
 #Requires -Version 5.1
 [CmdletBinding(DefaultParameterSetName = 'Check')]
 param(
@@ -15,8 +15,28 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'local-config.ps1')
 $readerHome = Get-ReaderHome
 
-if ($CheckOutlook) {
-    $outlook = New-Object -ComObject Outlook.Application
+function Get-ClassicOutlookProfile {
+    try {
+        $outlook = New-Object -ComObject Outlook.Application
+    } catch {
+        # REGDB_E_CLASSNOTREG means the requested COM class is missing.
+        if ($_.Exception.GetBaseException().HResult -ne -2147221164) { throw }
+        $supportPage = 'https://support.microsoft.com/en-us/outlook/install-or-reinstall-classic-outlook-on-a-windows-pc'
+        $winGet = Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue
+        if (-not $winGet) {
+            throw "Classic Outlook COM is missing and WinGet is unavailable. See Microsoft's standalone installation instructions: $supportPage"
+        }
+        Write-Host 'Classic Outlook COM is missing. Installing Outlook for Windows (classic) from Microsoft Store.'
+        & $winGet.Source install --id XP9MHD8PGH9N47 --exact --source msstore --no-upgrade | Out-Host
+        if ($LASTEXITCODE -ne 0) {
+            throw "Classic Outlook installation returned WinGet exit code $LASTEXITCODE. Complete pending installer prompts or use Microsoft's standalone installer: $supportPage"
+        }
+        try {
+            $outlook = New-Object -ComObject Outlook.Application
+        } catch {
+            throw "Classic Outlook setup ran, but Outlook COM is unavailable: $($_.Exception.Message) Open Classic Outlook to finish setup, then rerun this script."
+        }
+    }
     $session = $outlook.GetNamespace('MAPI')
     $accounts = @(
         foreach ($profileAccount in $session.Accounts) {
@@ -24,17 +44,16 @@ if ($CheckOutlook) {
             if ($address) { $address }
         }
     )
-    if ($Account -and $accounts -notcontains $Account) {
-        throw 'The configured SMTP account was not found in the Classic Outlook profile.'
-    }
-    if ($PSCmdlet.ParameterSetName -eq 'Check') {
-        [pscustomobject]@{ Accounts = $accounts; OutlookOffline = [bool]$session.Offline } | ConvertTo-Json
-        return
-    }
+    [pscustomobject]@{ Accounts = $accounts; OutlookOffline = [bool]$session.Offline }
 }
+
 if ($PSCmdlet.ParameterSetName -eq 'Check') {
-    [pscustomobject]@{ PowerShell = $PSVersionTable.PSVersion.ToString(); RuntimeDirectory = $readerHome } |
-        ConvertTo-Json
+    if ($CheckOutlook) {
+        Get-ClassicOutlookProfile | ConvertTo-Json
+    } else {
+        [pscustomobject]@{ PowerShell = $PSVersionTable.PSVersion.ToString(); RuntimeDirectory = $readerHome } |
+            ConvertTo-Json
+    }
     return
 }
 
@@ -73,7 +92,13 @@ if ([IO.File]::Exists($configPath)) {
             throw "An existing configuration differs at '$configPath'. Preserve its queue and reports before replacing the configuration."
         }
     }
-} else {
+}
+
+$profile = Get-ClassicOutlookProfile
+if ($profile.Accounts -notcontains $Account) {
+    throw 'The configured SMTP account was not found. Open Classic Outlook and sign in to this account, then rerun setup.'
+}
+if (-not [IO.File]::Exists($configPath)) {
     [void][IO.Directory]::CreateDirectory($readerHome)
     $temporary = Join-Path $readerHome ([Guid]::NewGuid().ToString() + '.tmp')
     try {

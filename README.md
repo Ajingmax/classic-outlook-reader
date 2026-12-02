@@ -8,7 +8,7 @@
 
 必须是安装并配置 Classic Outlook 的同一台 Windows 电脑、同一用户会话，使用可以执行本地 PowerShell 的 AI agent。**不是网页版 Outlook，也不通过浏览器逐封点击。** 新版 Outlook、手机、纯网页聊天、没有本地执行接口的云端/Linux环境不能直接运行这套 COM 流程。遇到这些情况应明确报告缺少的条件，不自动转用网页。
 
-正常运行不需打开邮件窗口或显示 PowerShell 控制台。Classic Outlook 的初次账号登录、安全提示、公司授权仍可能需要用户处理，不能保证绕过或压制。仅安装 skill 不会安装 Office，也不会给云端 AI 增加访问别人电脑的权限。
+正常运行不需打开邮件窗口或显示 PowerShell 控制台。Classic Outlook 的初次账号登录、安全提示、公司授权仍可能需要用户处理，不能保证绕过或压制。setup 检测经典 Outlook 的 COM 未注册时，会通过微软官方 Store 安装经典版；不会给云端 AI 增加访问别人电脑的权限。
 
 ## 1. 下载和更新
 
@@ -21,7 +21,7 @@ cd classic-outlook-reader
 
 作为 Codex skill，将整个目录放到 `~/.codex/skills/classic-outlook-reader`，重新加载 skill。其他本地 agent 读取 `SKILL.md`。升级替换代码，保留仓库外的运行配置与状态；不要重置去重账本。
 
-前置条件：Windows 10/11、Windows PowerShell 5.1+、Classic Outlook 已登录且联网。无需 Graph、邮箱密码或云端邮箱授权。
+前置条件：Windows 10/11、Windows PowerShell 5.1+。setup 会检查 Classic Outlook，未安装则尝试安装，之后需要用户完成账号登录并联网。无需 Graph 或在脚本中保存邮箱密码。
 
 ## 2. 一次配置
 
@@ -33,6 +33,18 @@ cd classic-outlook-reader
 ```
 
 初始日期必须包含明确时区偏移或 Z；示例是悉尼夏令时，请改成自己的范围。配置保存在本机 LOCALAPPDATA 下，状态与报告在仓库外；不上传凭据或邮件。可用 StateDirectory、ReportDirectory 指定独立目录。默认路径和返回结果以 setup 输出为准。
+
+### 没有 Classic Outlook 时自动安装
+
+配置账号或执行 `setup.ps1 -CheckOutlook` 时，如检测到经典 Outlook COM 未注册，会调用 Windows Package Manager 安装微软官方独立 **Outlook for Windows (classic)**。准确 Store 产品 ID 为 `XP9MHD8PGH9N47`，不是新版 Outlook，也不安装整套 Office。
+
+```powershell
+winget.exe install --id XP9MHD8PGH9N47 --exact --source msstore --no-upgrade
+```
+
+脚本不自动接受许可条款，不购买许可证，不输入密码，不绕过管理员权限或公司策略。遇到 Store 协议、UAC、授权或首次邮箱登录时，用户按安装器提示完成，再重跑 setup。已有经典版但账号/权限有问题时，不会反复重装。
+
+如果没有 winget 或公司禁用了 Store，错误会给出 [微软官方经典版独立安装页](https://support.microsoft.com/en-us/outlook/install-or-reinstall-classic-outlook-on-a-windows-pc)，由用户或 IT 完成安装后继续。不会切换到网页版 Outlook。裸运行 setup 仅做主机预检，不触发安装。
 
 ## 3. 后台增量读取
 
@@ -99,3 +111,5 @@ Optional Task Scheduler registration runs hidden under the signed-in user and pr
 ### PowerShell 执行策略
 
 若组织允许本地脚本但下载文件被阻止，请使用组织批准的签名或解锁方式。隐藏定时任务使用进程级 RemoteSigned，不修改全局策略；受限组织仍可能阻止执行，应联系 IT，不切换网页或关闭安全控制。
+
+The setup account check automatically attempts the official standalone Classic Outlook Store installation only when COM is unregistered. It never substitutes New Outlook, accepts license agreements, buys a license, or bypasses policy. WinGet/Store restrictions and initial sign-in may require user/IT action.

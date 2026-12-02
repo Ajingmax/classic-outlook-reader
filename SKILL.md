@@ -7,13 +7,13 @@ description: Run local Windows Classic Outlook COM/MAPI background mail reading 
 
 ## Execution boundary
 
-Run on the user's Windows PC in the same signed-in user session as Classic Outlook, with a local PowerShell shell. Resolve scripts relative to this installed SKILL.md. Never open Outlook Web, New Outlook, Graph, a cloud mail connector or browser/computer clicks to read messages. If there is no local Windows execution tool or COM/profile access fails, diagnose the local prerequisite and stop rather than substituting a web workflow. Installing a skill does not provide remote access to a Windows PC.
+Run on the user's Windows PC in the same signed-in user session as Classic Outlook, with a local PowerShell shell. Resolve scripts relative to this installed SKILL.md. Never open Outlook Web, New Outlook, Graph, a cloud mail connector or browser/computer clicks to read messages. If there is no local Windows execution tool or COM/profile access fails, diagnose the local prerequisite and stop rather than substituting a web workflow. Installing a skill does not provide remote access to a Windows PC. When Classic Outlook COM is unregistered, run the setup account check to attempt the official standalone classic installation. Do not substitute New Outlook.
 
 Normal execution uses powershell.exe -NoProfile -NonInteractive -File with the absolute bundled script path; do not spawn a visible console or open individual mail windows. COM may start Classic Outlook. Initial login, permission and company security prompts cannot be suppressed or bypassed.
 
 ## Setup and repeated reading
 
-Read README.md and references/workflow.md. Configure the user's own account, initial cutoff and runtime paths with scripts/setup.ps1. The optional CheckOutlook check discovers local accounts without reading messages. Do not copy another user's account, state or credentials. Run offline tests before claiming installation is healthy.
+Read README.md and references/workflow.md. Configure the user's own account, initial cutoff and runtime paths with scripts/setup.ps1. The CheckOutlook check discovers local accounts without reading messages; account configuration also checks Outlook. Missing COM triggers the official classic Store installation via WinGet. Agreements, elevation, licensing and initial sign-in may require the user; never bypass these. If WinGet or Store is unavailable, show the official standalone classic installation link and preserve the actual error. Do not copy another user's account, state or credentials. Run offline tests before claiming installation is healthy.
 
 For ongoing reads use scripts/incremental-outlook.ps1 (or scripts/run-local.ps1 with its config). Status/Scan resumes a pending batch; List and Read take its exact Batch and zero-based Index. Read full new-author text and necessary context; use NextOffset for pages. Do not require per-message manual selection after the user has authorized a reading scope.
 

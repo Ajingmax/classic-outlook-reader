@@ -4,6 +4,20 @@
 
 通过 Windows 本机 Classic Outlook 的 COM/MAPI 接口读取邮件，供 Codex 或其他本地 agent 使用。**只读取邮件列表和正文，不生成待办、汇总或 Case，不修改邮箱。**
 
+## 本地经典版后台读取：必须满足的条件
+
+**这个 skill 只能在用户自己的 Windows 电脑上，通过本地 PowerShell 调用 Classic Outlook COM/MAPI。AI 不应打开网页版 Outlook，也不能把浏览器点击操作当作本工具的读取方式。**
+
+- 使用具备本地命令执行能力的 agent，并在安装 Classic Outlook 的同一台 Windows 电脑、同一 Windows 用户会话运行。
+- 仅将 skill 上传到云端聊天或 Linux 沙箱，不会让 AI 自动获得你电脑上的 Outlook。缺少本地执行能力时应停止并说明原因，不能改用网页版。
+- Classic Outlook 需要预先完成账号登录与配置。正常读取无需打开邮件窗口、逐封点击或弹出 PowerShell 窗口；首次登录、安全提示和公司权限提示仍可能出现，工具不会绕过。
+- 当前发布版包含本地只读接口；不包含私人工作流的每日调度、持久处理账本和断点续跑。这些能力需要独立的本地工作流配置。
+- 已安装旧版的用户应更新整个 skill 目录，包括 SKILL.md、agents 和 scripts，并让 agent 重新加载 skill。
+
+给 AI 的完整指令示例：
+
+> 使用 $classic-outlook-reader，在我的本机 Windows 中通过 PowerShell 运行 skill 自带的 read-outlook.ps1，读取我指定邮箱和时间范围的邮件。必须使用 Classic Outlook COM/MAPI 后台读取，不要打开网页版 Outlook，不要使用浏览器点击读取。按我授权的范围直接读取；如果没有本地 Windows 执行能力或 COM 不可用，请报告具体原因，不要自动切换方案。
+
 ## 一、准备环境
 
 1. 使用 Windows 10/11，安装 Windows PowerShell 5.1 或更新版本。
@@ -68,7 +82,7 @@ $page.Body
 
 可以直接告诉本地 agent：
 
-> 读取这个目录的 SKILL.md，用 Classic Outlook 读取 you@example.com 在指定起止时间内的邮件。先列出邮件主题，让我选要读取的邮件；只返回选定邮件内容，不做汇总，也不修改邮箱。
+> 读取这个目录的 SKILL.md，用 Classic Outlook 读取 you@example.com 在指定起止时间内的邮件。按我授权的范围直接读取邮件；必须运行本地脚本，不打开网页版。只返回请求的内容，不做汇总，也不修改邮箱。
 
 请替换邮箱和时间。本工具不上传邮件到 GitHub；如果使用 agent，邮件内容的后续处理取决于所用 agent 的运行环境。
 
